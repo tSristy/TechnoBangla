@@ -3,7 +3,7 @@ export const COMPANY_INFO = {
   logoSrc: '/logo.png',
   phoneDisplay: '01796299885',
   phoneHref: 'tel:+8801796299885',
-  email: 'solutions@technobangla.com',
+  email: 'info@technobangla.com.bd',
   address: 'House 42, Road 11, Banani, Dhaka 1213, Bangladesh',
   hours: 'Sat – Thu · 9:00 AM – 7:00 PM BST',
 };

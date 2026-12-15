@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useLocation } from 'react-router-dom';
-import { COMPANY_INFO } from '../data/solutions';
+import { COMPANY } from '../content/site';
+import { CASE_STUDIES } from '../content/caseStudies';
+import { useLang } from '../lib/i18n';
 import { AppLink } from '../lib/router';
 import { EASE, ScrollProgress, useScrolled } from './motion';
 
@@ -10,12 +12,15 @@ export function Navbar({ quoteCount, onOpenQuote }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { pathname: path } = useLocation();
   const scrolled = useScrolled();
+  const { t, num } = useLang();
 
   const navItems = [
-    { label: 'Solutions', to: '/solutions' },
-    { label: 'Case Studies', to: '/case-studies' },
-    { label: 'About', to: '/about' },
-    { label: 'Contact', to: '/contact' },
+    { label: t('nav.solutions'), to: '/solutions' },
+    { label: t('nav.portfolio'), to: '/portfolio' },
+    // Case Studies appears automatically once content/caseStudies.js has entries
+    ...(CASE_STUDIES.length ? [{ label: t('nav.caseStudies'), to: '/case-studies' }] : []),
+    { label: t('nav.about'), to: '/about' },
+    { label: t('nav.contact'), to: '/contact' },
   ];
 
   function isActive(to) {
@@ -40,20 +45,20 @@ export function Navbar({ quoteCount, onOpenQuote }) {
           className="group inline-flex items-center gap-2.5 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F4CE8] rounded-sm"
         >
           <img
-            src={COMPANY_INFO.logoSrc}
-            alt="TechnoBangla logo"
+            src={COMPANY.logo}
+            alt={`${COMPANY.name} logo`}
             referrerPolicy="no-referrer"
             className="w-6 h-6 object-contain shrink-0 transition-transform duration-500 ease-out group-hover:rotate-[-12deg] group-hover:scale-110"
           />
           <span className="font-display text-base min-[360px]:text-lg font-extrabold tracking-tight text-[#111111]">
-            TechnoBangla
+            {COMPANY.name}
           </span>
         </AppLink>
 
         {/* Zone 2: Navigation links with a sliding active indicator */}
         <nav
           aria-label="Primary navigation"
-          className="hidden md:flex items-center gap-7 text-sm font-medium text-neutral-600"
+          className="hidden md:flex items-center gap-5 lg:gap-7 text-sm font-medium text-neutral-600"
         >
           {navItems.map((item) => {
             const active = isActive(item.to);
@@ -89,7 +94,8 @@ export function Navbar({ quoteCount, onOpenQuote }) {
             className="relative px-3 min-[360px]:px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-[#111111] hover:bg-[#0F4CE8] transition-colors duration-150 rounded-md whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F4CE8] focus-visible:ring-offset-2 tabular-nums min-h-[40px]"
           >
             {/* "Request" is hidden only on very narrow phones (<360px) so the header never overflows */}
-            <span className="hidden min-[360px]:inline">Request </span>Quote
+            <span className="hidden min-[360px]:inline">{t('nav.requestQuote')}</span>
+            <span className="min-[360px]:hidden">{t('nav.quote')}</span>
             {quoteCount > 0 && (
               <motion.span
                 key={quoteCount}
@@ -98,7 +104,7 @@ export function Navbar({ quoteCount, onOpenQuote }) {
                 transition={{ type: 'spring', stiffness: 500, damping: 18 }}
                 className="inline-block"
               >
-                &nbsp;({quoteCount})
+                &nbsp;({num(quoteCount)})
               </motion.span>
             )}
           </motion.button>
@@ -106,7 +112,7 @@ export function Navbar({ quoteCount, onOpenQuote }) {
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
-            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-label={mobileOpen ? t('nav.closeMenu') : t('nav.openMenu')}
             aria-expanded={mobileOpen}
             className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-md text-[#111111] hover:bg-neutral-200/70 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F4CE8]"
           >
@@ -140,9 +146,12 @@ export function Navbar({ quoteCount, onOpenQuote }) {
               className="px-5 py-4 flex flex-col gap-1"
               initial="hidden"
               animate="show"
-              variants={{ hidden: {}, show: { transition: { staggerChildren: 0.05, delayChildren: 0.05 } } }}
+              variants={{
+                hidden: {},
+                show: { transition: { staggerChildren: 0.05, delayChildren: 0.05 } },
+              }}
             >
-              {[{ label: 'Home', to: '/' }, ...navItems].map((item) => {
+              {[{ label: t('nav.home'), to: '/' }, ...navItems].map((item) => {
                 const active = item.to === '/' ? path === '/' : isActive(item.to);
                 return (
                   <motion.div
